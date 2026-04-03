@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biodiversity - Interactive Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary: #2d6a4f;
+            --secondary: #52b788;
+            --accent: #d8f3dc;
+            --text: #1b4332;
+        }
+        body {
+            background-color: #f8fafc;
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .main-title {
+            font-size: 35px;
+            font-weight: bold;
+            color: #14532d; /* text-green-900 */
+            margin-bottom: 1rem;
+        }
+        .section-card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            margin-bottom: 2rem;
+            padding: 2rem;
+            border-left: 6px solid var(--primary);
+        }
+        .interactive-box {
+            background: var(--accent);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-primary:hover {
+            background-color: var(--secondary);
+            transform: translateY(-1px);
+        }
+        .check-answer {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background: #fff;
+            border: 2px dashed var(--secondary);
+        }
+        
+        .keyword-tag {
+            background-color: #e2e8f0;
+            color: #475569;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: inline-block;
+            margin: 0.25rem;
+        }
+
+        .feedback-area {
+            display: none;
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        .feedback-success { background-color: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .feedback-neutral { background-color: #fef9c3; color: #854d0e; border: 1px solid #fef08a; }
+
+        /* Simulation Styles */
+        .sim-pond {
+            position: relative;
+            height: 250px;
+            background: #bae6fd; /* Light blue water */
+            border-radius: 0 0 1rem 1rem;
+            overflow: hidden;
+            transition: background 2s;
+        }
+        .sim-algae {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background: #22c55e;
+            opacity: 0.8;
+            transition: height 2s, opacity 2s;
+            z-index: 10;
+        }
+        .sim-sun {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            background: #fbbf24;
+            border-radius: 50%;
+            box-shadow: 0 0 20px #fbbf24;
+        }
+        .sim-ray {
+            position: absolute;
+            top: 50px;
+            width: 2px;
+            height: 200px;
+            background: rgba(251, 191, 36, 0.3);
+            transition: opacity 1s;
+        }
+        .fish {
+            position: absolute;
+            transition: all 1s;
+        }
+        .fish-dead {
+            transform: rotate(180deg);
+            opacity: 0.6;
+        }
+        .plant {
+            position: absolute;
+            bottom: 0;
+            transition: opacity 2s;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <header class="max-w-5xl mx-auto mb-12 text-center">
+        <h1 class="main-title">BIODIVERSITY</h1>
+    </header>
+
+    <main class="max-w-5xl mx-auto">
+        
+        <!-- Learning Objectives & Keywords -->
+        <section class="section-card">
+            <h2 class="text-2xl font-bold mb-4 flex items-center">
+                <svg class="w-8 h-8 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Learning Objectives
+            </h2>
+            <ul class="list-disc ml-8 space-y-2 text-lg mb-6">
+                <li>To describe what biodiversity is.</li>
+                <li>To discuss the changes that affect biodiversity.</li>
+                <li>To explain how to maintain biodiversity.</li>
+            </ul>
+            
+            <h3 class="font-bold mb-2">Keywords:</h3>
+            <div class="flex flex-wrap mb-6">
+                <span class="keyword-tag">Biodiversity</span>
+                <span class="keyword-tag">Abundance</span>
+                <span class="keyword-tag">Distribution</span>
+                <span class="keyword-tag">Waste management</span>
+                <span class="keyword-tag">Land use</span>
+                <span class="keyword-tag">Deforestation</span>
+                <span class="keyword-tag">Global warming</span>
+            </div>
+
+            <div class="p-4 bg-yellow-50 border-l-4 border-yellow-400">
+                <h3 class="font-bold">Starter Task:</h3>
+                <p>Think about your local area. Can you list 5 different species of plants or animals you might find in a park? How would the area change if 3 of those species disappeared?</p>
+            </div>
+        </section>
+
+        <!-- What is Biodiversity -->
+        <section class="section-card">
+            <div class="md:flex gap-8 items-center">
+                <div class="flex-1">
+                    <h2 class="text-2xl font-bold mb-4">What is Biodiversity?</h2>
+                    <p class="mb-4 text-lg">Biodiversity is the <strong>variety of all the different species</strong> of organisms on earth, or within an ecosystem.</p>
+                    <p class="mb-4">The measure of the biodiversity of an ecosystem depends on two factors:
+                        <ul class="list-disc ml-8 mb-4">
+                            <li><strong>Species Abundance:</strong> The number of individuals of each species.</li>
+                            <li><strong>Species Richness:</strong> The number of different species present.</li>
+                        </ul>
+                    </p>
+                    <p class="mb-4">An ecosystem with high biodiversity is a <strong>stable community</strong> because it reduces the dependence of one species on another for food, shelter, and the maintenance of the physical environment.</p>
+                </div>
+                <div class="flex-1 bg-blue-50 p-6 rounded-xl flex flex-col items-center justify-center">
+                    <svg viewBox="0 0 200 120" class="w-full h-auto max-w-xs mb-4">
+                        <rect x="0" y="80" width="200" height="40" fill="#7cb342" />
+                        <path d="M0 80 Q 50 60 100 80 T 200 80" fill="#4fc3f7" />
+                        <circle cx="40" cy="95" r="5" fill="#5d4037" />
+                        <path d="M150 40 L160 30 L170 40" stroke="#333" fill="none" />
+                        <rect x="160" y="60" width="10" height="20" fill="#388e3c" />
+                        <circle cx="165" cy="55" r="15" fill="#2e7d32" />
+                    </svg>
+                    <p class="text-sm font-semibold text-center text-blue-800">Stability = High Diversity</p>
+                </div>
+            </div>
+
+            <div class="interactive-box">
+                <h3 class="font-bold mb-2">Progress Check 1: Comparing Communities</h3>
+                <p class="text-sm mb-4">The table below shows different species counts in a forest floor ecosystem.</p>
+                <div class="overflow-x-auto mb-4">
+                    <table class="w-full text-left border-collapse bg-white rounded-lg overflow-hidden">
+                        <thead>
+                            <tr class="bg-green-800 text-white">
+                                <th class="p-2 border">Community</th>
+                                <th class="p-2 border">Dragonfly</th>
+                                <th class="p-2 border">Butterfly</th>
+                                <th class="p-2 border">Centipedes</th>
+                                <th class="p-2 border">Ants</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td class="p-2 border font-bold">A</td><td class="p-2 border">100</td><td class="p-2 border">15</td><td class="p-2 border">6</td><td class="p-2 border">7</td></tr>
+                            <tr><td class="p-2 border font-bold">B</td><td class="p-2 border">70</td><td class="p-2 border">20</td><td class="p-2 border">5</td><td class="p-2 border">9</td></tr>
+                            <tr class="bg-yellow-50"><td class="p-2 border font-bold">C</td><td class="p-2 border">30</td><td class="p-2 border">30</td><td class="p-2 border">30</td><td class="p-2 border">30</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="mb-2">Explain which community has the highest biodiversity.</p>
+                <input type="text" id="pc1-input" class="w-full p-2 mb-2 rounded border" placeholder="Type community letter and reason...">
+                <div class="flex gap-2">
+                    <button onclick="markPC1()" class="btn-primary">Submit Answer</button>
+                    <button onclick="toggleAnswer('ans1')" class="btn-primary opacity-70">Show Full Logic</button>
+                </div>
+                <div id="pc1-feedback" class="feedback-area"></div>
+                <div id="ans1" class="check-answer">
+                    <strong>Community C</strong> has the highest biodiversity. While all communities have the same species <em>richness</em> (4 types), Community C has the highest <strong>evenness</strong> (the same number of each species), making it more stable and diverse.
+                </div>
+            </div>
+        </section>
+
+        <!-- Human Impact -->
+        <section class="section-card">
+            <h2 class="text-2xl font-bold mb-4">Human Impact on Biodiversity</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div>
+                    <p class="mb-4">The <strong>survival of humans</strong> depends on maintaining a good level of biodiversity. However, the <strong>exponential increase</strong> in human population has significantly increased the demand on natural resources for food, shelter, and transportation.</p>
+                    <p class="mb-4">This leads to environmental degradation and loss of species through:</p>
+                    <ul class="list-disc ml-8 font-semibold text-red-700">
+                        <li>Waste management</li>
+                        <li>Land use</li>
+                        <li>Deforestation</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-4 border rounded-lg text-center">
+                    <p class="text-xs font-bold text-gray-500 mb-2">HUMAN POPULATION GROWTH</p>
+                     <svg viewBox="0 0 100 60" class="w-full h-32">
+                        <path d="M10 50 Q 50 48 90 10" stroke="#ef4444" stroke-width="3" fill="none" />
+                        <line x1="10" y1="50" x2="90" y2="50" stroke="#ccc" />
+                        <line x1="10" y1="10" x2="10" y2="50" stroke="#ccc" />
+                        <text x="40" y="58" font-size="5">Time</text>
+                        <text x="2" y="30" font-size="5" transform="rotate(-90 2,30)">Population size</text>
+                     </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pollution -->
+        <section class="section-card">
+            <h2 class="text-2xl font-bold mb-4">Waste Management & Pollution</h2>
+            
+            <div class="mb-8">
+                <h3 class="text-xl font-bold text-blue-800 mb-4 border-b-2 border-blue-100">Water Pollution</h3>
+                <p class="mb-4">Sewage and toxic chemicals may enter lakes, rivers, or the sea. These can build up in the food chain through a process called <strong>bioaccumulation</strong>.</p>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <h4 class="font-bold mb-2">Eutrophication (Algal Bloom)</h4>
+                        <ol class="list-decimal ml-5 text-sm space-y-1">
+                            <li><strong>Nutrient Load:</strong> Artificial fertilisers erode into waterbodies.</li>
+                            <li><strong>Plants Flourish:</strong> Pollutants cause rapid algae growth.</li>
+                            <li><strong>Algae Blooms:</strong> Sunlight is blocked; bottom plants die.</li>
+                            <li><strong>Decomposition:</strong> Bacteria break down dead plants, using up oxygen.</li>
+                            <li><strong>Death of Ecosystem:</strong> Fish and other organisms die due to lack of oxygen.</li>
+                        </ol>
+                    </div>
+                    <div class="flex flex-col border rounded-xl overflow-hidden shadow-md">
+                        <div class="bg-slate-100 p-3 text-sm flex justify-between items-center border-b">
+                            <span class="font-bold" id="sim-status">Status: Normal Ecosystem</span>
+                            <div class="flex gap-1">
+                                <button onclick="advanceSim()" class="bg-green-600 text-white px-3 py-1 rounded text-xs" id="sim-btn">Add Fertilizers</button>
+                                <button onclick="resetSim()" class="bg-slate-500 text-white px-3 py-1 rounded text-xs">Reset</button>
+                            </div>
+                        </div>
+                        <div class="sim-pond" id="pond">
+                            <div class="sim-algae" id="algae"></div>
+                            <div class="sim-sun"></div>
+                            <div class="sim-ray" style="left: 20%; opacity: 0.3;"></div>
+                            <div class="sim-ray" style="left: 50%; opacity: 0.3;"></div>
+                            <div class="sim-ray" style="left: 80%; opacity: 0.3;"></div>
+                            
+                            <!-- Fish 1 -->
+                            <svg class="fish" id="fish1" style="left: 20%; top: 40%;" width="30" height="20" viewBox="0 0 30 20">
+                                <path d="M0 10 Q 5 0 15 10 Q 25 20 30 10 Q 25 0 15 10 Q 5 20 0 10" fill="#f97316"/>
+                            </svg>
+                            <!-- Fish 2 -->
+                            <svg class="fish" id="fish2" style="left: 60%; top: 60%;" width="30" height="20" viewBox="0 0 30 20">
+                                <path d="M0 10 Q 5 0 15 10 Q 25 20 30 10 Q 25 0 15 10 Q 5 20 0 10" fill="#0ea5e9"/>
+                            </svg>
+                            <!-- Plants -->
+                            <svg class="plant" id="plant1" style="left: 10%;" width="20" height="40" viewBox="0 0 20 40">
+                                <path d="M10 40 Q 5 20 10 0 Q 15 20 10 40" fill="#166534"/>
+                            </svg>
+                            <svg class="plant" id="plant2" style="left: 45%;" width="20" height="30" viewBox="0 0 20 30">
+                                <path d="M10 30 Q 5 15 10 0 Q 15 15 10 30" fill="#166534"/>
+                            </svg>
+                            <svg class="plant" id="plant3" style="left: 80%;" width="20" height="45" viewBox="0 0 20 45">
+                                <path d="M10 45 Q 5 22 10 0 Q 15 22 10 45" fill="#166534"/>
+                            </svg>
+                        </div>
+                        <div class="p-2 bg-white text-[10px] italic text-center">
+                            Interact with the simulation to see the biological steps of eutrophication.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-4 border-b-2 border-gray-100">Air Pollution</h3>
+                <p class="mb-4">Burning fossil fuels in vehicles, factories, and homes releases harmful substances:</p>
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div class="p-4 bg-gray-50 border rounded-lg">
+                        <p class="font-bold">Acid Rain Gases</p>
+                        <p class="text-sm">Sulphur dioxide and nitrogen oxides react with water vapour. This kills aquatic organisms, destroys plants by making soil acidic, and corrodes marble buildings.</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 border rounded-lg">
+                        <p class="font-bold">Carbon Monoxide (CO)</p>
+                        <p class="text-sm">A <strong>colourless and odourless</strong> poisonous gas. It binds more strongly to <strong>haemoglobin</strong> than oxygen, depleting the body of oxygen and leading to death.</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 border rounded-lg">
+                        <p class="font-bold">Carbon Particulates</p>
+                        <p class="text-sm">Cause respiratory problems and contribute to <strong>global dimming</strong>.</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 border rounded-lg">
+                        <p class="font-bold">Greenhouse Gases</p>
+                        <p class="text-sm">Carbon dioxide and water vapour contribute to global warming.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-xl font-bold text-red-800 mb-4 border-b-2 border-red-100">Land Pollution</h3>
+                <p class="mb-4">Waste that is not recycled is dumped in landfills. This includes:</p>
+                <ul class="list-disc ml-8 mb-4">
+                    <li><strong>Toxic Chemicals:</strong> From electronics and batteries; these seep into the water table and cause bioaccumulation.</li>
+                    <li><strong>Plastics:</strong> They are <strong>not biodegradable</strong>. Over time, fragments break away to form <strong>microplastics</strong> which enter the food chain and remain for millions of years.</li>
+                </ul>
+            </div>
+
+            <div class="interactive-box">
+                <h3 class="font-bold mb-2">Progress Check 2: Pollution Analysis</h3>
+                <p class="mb-4 italic">Describe how air and water pollution could be harmful to humans and living organisms. (6 marks)</p>
+                <textarea id="pc2-input" class="w-full p-3 rounded border mb-2 h-24" placeholder="Type your answer here... Use keywords like bioaccumulation, oxygen, haemoglobin..."></textarea>
+                <div class="flex gap-2">
+                    <button onclick="markPC2()" class="btn-primary">Submit for Marking</button>
+                    <button onclick="toggleAnswer('ans2')" class="btn-primary opacity-70">View Sample Answer</button>
+                </div>
+                <div id="pc2-feedback" class="feedback-area"></div>
+                <div id="ans2" class="check-answer">
+                    <strong>Sample Answer:</strong> Water pollution like eutrophication kills aquatic life by depleting oxygen. Toxic chemicals can bioaccumulate in food chains, harming humans who eat contaminated fish. Air pollution releases CO, which is poisonous as it binds to haemoglobin. SO2 causes acid rain which kills plants and aquatic life. Particulates cause respiratory issues and global dimming.
+                </div>
+            </div>
+        </section>
+
+        <!-- Land Use & Peat Bogs -->
+        <section class="section-card">
+            <h2 class="text-2xl font-bold mb-4">Land Use & Peat Bogs</h2>
+            <p class="mb-4">Humans reduce available land by: <strong>Building, Quarrying, Farming, and Dumping Waste.</strong></p>
+            
+            <div class="bg-orange-50 p-6 rounded-xl border border-orange-200 mb-6">
+                <h3 class="text-xl font-bold text-orange-800 mb-2">Peat Bogs</h3>
+                <p class="mb-4">Waterlogged swamps that are habitats to mosses and other plants. They are <strong>Carbon Sinks</strong>.</p>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <ul class="list-disc ml-8 space-y-2">
+                        <li><strong>Preservation:</strong> Anaerobic and acidic conditions prevent decay, preserving organic matter for thousands of years.</li>
+                        <li><strong>Exploitation:</strong> Gardeners use peat for compost; it is also used as fuel.</li>
+                        <li><strong>Release:</strong> When peat bogs are destroyed, decayed, or burned, they release stored CO₂ into the atmosphere.</li>
+                    </ul>
+                    <div class="text-center">
+                        <svg viewBox="0 0 100 60" class="w-full h-32 mb-2">
+                            <rect x="0" y="40" width="100" height="20" fill="#3e2723" />
+                            <rect x="10" y="45" width="80" height="5" fill="#4e342e" />
+                            <path d="M20 40 Q 30 30 40 40" fill="#2e7d32" />
+                            <text x="25" y="55" font-size="4" fill="white">Peat: Massive Carbon Sink</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="interactive-box">
+                <h3 class="font-bold mb-2">Progress Check 3: Farming & Biodiversity</h3>
+                <p class="mb-4 italic">Explain why more land is being used in recent times for farming and how that is affecting biodiversity. (6 marks)</p>
+                <textarea id="pc3-input" class="w-full p-3 rounded border mb-2 h-24" placeholder="Mention population, food types, biofuels, habitats..."></textarea>
+                <div class="flex gap-2">
+                    <button onclick="markPC3()" class="btn-primary">Submit for Marking</button>
+                    <button onclick="toggleAnswer('ans3')" class="btn-primary opacity-70">Check Key Points</button>
+                </div>
+                <div id="pc3-feedback" class="feedback-area"></div>
+                <div id="ans3" class="check-answer">
+                    <ul class="list-disc ml-5">
+                        <li>Increase in human population has increased land use.</li>
+                        <li>Land used for farming crops and livestock for food.</li>
+                        <li>Land used for farming biofuels to produce energy.</li>
+                        <li>Leads to destruction of habitats and hedgerows (Deforestation).</li>
+                        <li>Exploitation of peat bogs for compost.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Deforestation & Global Warming -->
+        <section class="section-card">
+            <h2 class="text-2xl font-bold mb-4">Deforestation & Global Warming</h2>
+            
+            <div class="mb-8">
+                <h3 class="text-lg font-bold mb-2">Deforestation</h3>
+                <p class="mb-2">The clearing of large areas of trees for timber or land. This provides space for:</p>
+                <ul class="list-disc ml-8 mb-4">
+                    <li>Growing crops like sugarcane for <strong>biofuels</strong>.</li>
+                    <li>Farming livestock.</li>
+                    <li>Farming food crops like rice.</li>
+                </ul>
+                <p class="p-3 bg-red-100 text-red-800 rounded font-bold">Consequence: Species extinction and significant loss of biodiversity.</p>
+            </div>
+
+            <div class="bg-orange-50 p-6 rounded-xl border-l-4 border-orange-500">
+                <h3 class="text-xl font-bold text-orange-900 mb-2">Global Warming</h3>
+                <p class="mb-4">Burning fossil fuels, farming, and deforestation increase <strong>Carbon Dioxide</strong> and <strong>Methane</strong> levels, enhancing the greenhouse effect.</p>
+                <div class="grid md:grid-cols-2 gap-6 items-center">
+                    <div>
+                        <h4 class="font-bold">Biological Consequences:</h4>
+                        <ul class="list-disc ml-5 text-sm space-y-2">
+                            <li><strong>Erratic Weather:</strong> Extreme flooding in some areas, drought in others.</li>
+                            <li><strong>Habitat Loss:</strong> Polar ice caps melting, causing sea levels to rise.</li>
+                            <li><strong>Extinction:</strong> Species become critically endangered as habitats disappear.</li>
+                            <li><strong>Vegetation:</strong> Destruction of native plant life.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-4 border rounded shadow-inner">
+                        <p class="text-[10px] font-bold text-center mb-1">CO₂ (Blue) & Temp (Red) Positive Correlation</p>
+                        <svg viewBox="0 0 100 60" class="w-full h-32">
+                            <polyline points="5,50 20,45 35,42 50,30 65,28 80,15 95,10" fill="none" stroke="red" stroke-width="2" />
+                            <polyline points="5,55 20,52 35,48 50,42 65,35 80,25 95,20" fill="none" stroke="blue" stroke-width="2" />
+                            <line x1="5" y1="58" x2="95" y2="58" stroke="black" />
+                            <text x="5" y="10" font-size="4" fill="red">Temp</text>
+                            <text x="5" y="15" font-size="4" fill="blue">CO₂</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Maintaining Biodiversity -->
+        <section class="section-card">
+            <h2 class="text-2xl font-bold mb-4">Maintaining Biodiversity</h2>
+            <p class="mb-6">Concerns over habitat destruction have led to worldwide conservation programmes:</p>
+            <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+                <div class="p-4 bg-green-50 rounded-lg border border-green-200">
+                    <h4 class="font-bold text-green-800">Breeding Programmes</h4>
+                    <p class="text-xs">Endangered species are bred in captivity to prevent extinction.</p>
+                </div>
+                <div class="p-4 bg-green-50 rounded-lg border border-green-200">
+                    <h4 class="font-bold text-green-800">Rare Habitats</h4>
+                    <p class="text-xs">Protection/regeneration of SSSIs (Sites of Special Scientific Interest).</p>
+                </div>
+                <div class="p-4 bg-green-50 rounded-lg border border-green-200">
+                    <h4 class="font-bold text-green-800">Field Margins</h4>
+                    <p class="text-xs">Farmers introduce hedgerows in monoculture areas to provide habitats.</p>
+                </div>
+                <div class="p-4 bg-green-50 rounded-lg border border-green-200">
+                    <h4 class="font-bold text-green-800">Govt. Reductions</h4>
+                    <p class="text-xs">Governments working to reduce deforestation and CO₂ emissions.</p>
+                </div>
+                <div class="p-4 bg-green-50 rounded-lg border border-green-200">
+                    <h4 class="font-bold text-green-800">Recycling</h4>
+                    <p class="text-xs">Reusing resources rather than dumping them in landfills.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="max-w-5xl mx-auto mt-12 mb-12 text-center text-gray-500 border-t pt-8">
+        <p>&copy; 2025 Biodiversity Educational Portal.</p>
+    </footer>
+
+    <script>
+        function toggleAnswer(id) {
+            const el = document.getElementById(id);
+            el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+        }
+
+        // Automated marking logic for Progress Checks
+        function markPC1() {
+            const input = document.getElementById('pc1-input').value.toLowerCase();
+            const feedback = document.getElementById('pc1-feedback');
+            feedback.style.display = 'block';
+            
+            if (input.includes('c') && (input.includes('even') || input.includes('same number') || input.includes('stable'))) {
+                feedback.className = 'feedback-area feedback-success';
+                feedback.innerHTML = '<strong>Correct!</strong> You identified Community C and correctly explained that evenness leads to higher stability.';
+            } else if (input.includes('c')) {
+                feedback.className = 'feedback-area feedback-neutral';
+                feedback.innerHTML = '<strong>Partially correct.</strong> You picked the right community, but remember to explain <em>why</em> (mentioning evenness or stability).';
+            } else {
+                feedback.className = 'feedback-area feedback-neutral';
+                feedback.innerHTML = '<strong>Try again.</strong> Look at which community has a balanced number of all species.';
+            }
+        }
+
+        function markPC2() {
+            const input = document.getElementById('pc2-input').value.toLowerCase();
+            const feedback = document.getElementById('pc2-feedback');
+            feedback.style.display = 'block';
+            
+            const keywords = ['bioaccumulation', 'oxygen', 'haemoglobin', 'acid rain', 'eutrophication', 'particulates', 'poisonous', 'respiratory'];
+            let score = 0;
+            keywords.forEach(word => { if(input.includes(word)) score++; });
+
+            if (score >= 4) {
+                feedback.className = 'feedback-area feedback-success';
+                feedback.innerHTML = `<strong>Excellent!</strong> You covered ${score} key points. Your answer is detailed and scientific.`;
+            } else if (score >= 1) {
+                feedback.className = 'feedback-area feedback-neutral';
+                feedback.innerHTML = `<strong>Good start.</strong> You mentioned ${score} key scientific terms. Try to include more specifics about both water and air.`;
+            } else {
+                feedback.className = 'feedback-area feedback-neutral';
+                feedback.innerHTML = '<strong>Needs more detail.</strong> Try to use scientific keywords from the section above.';
+            }
+        }
+
+        function markPC3() {
+            const input = document.getElementById('pc3-input').value.toLowerCase();
+            const feedback = document.getElementById('pc3-feedback');
+            feedback.style.display = 'block';
+
+            const keywords = ['population', 'food', 'biofuels', 'habitats', 'deforestation', 'peat', 'livestock'];
+            let score = 0;
+            keywords.forEach(word => { if(input.includes(word)) score++; });
+
+            if (score >= 4) {
+                feedback.className = 'feedback-area feedback-success';
+                feedback.innerHTML = `<strong>Well done!</strong> You hit ${score} key points regarding human demand and habitat loss.`;
+            } else {
+                feedback.className = 'feedback-area feedback-neutral';
+                feedback.innerHTML = `<strong>Feedback:</strong> You included ${score} points. Ensure you mention why we need more land (population/food/biofuels) and the specific habitats lost (peat/forests).`;
+            }
+        }
+
+        // Simulation Logic
+        let simStage = 0;
+        const simStages = [
+            { status: "Step 1: Fertilizers added (Nutrient load up)", btn: "Grow Algae", color: "#bae6fd", algae: 0, rays: 0.3, plants: 1, fish: false },
+            { status: "Step 2: Algal Bloom (Blocks sunlight)", btn: "Kill Plants", color: "#65a30d", algae: 15, rays: 0.05, plants: 1, fish: false },
+            { status: "Step 3: Plants die (Oxygen depletes)", btn: "Decomposition", color: "#4d7c0f", algae: 25, rays: 0, plants: 0.2, fish: false },
+            { status: "Step 4: Decomposers use up oxygen. Fish die.", btn: "Finish", color: "#1e293b", algae: 35, rays: 0, plants: 0.1, fish: true }
+        ];
+
+        function advanceSim() {
+            if (simStage >= simStages.length) return;
+            
+            const stage = simStages[simStage];
+            const pond = document.getElementById('pond');
+            const algae = document.getElementById('algae');
+            const status = document.getElementById('sim-status');
+            const btn = document.getElementById('sim-btn');
+            const rays = document.querySelectorAll('.sim-ray');
+            const plants = document.querySelectorAll('.plant');
+            const fish = document.querySelectorAll('.fish');
+
+            status.innerText = "Status: " + stage.status;
+            btn.innerText = stage.btn;
+            pond.style.background = stage.color;
+            algae.style.height = stage.algae + "%";
+            
+            rays.forEach(r => r.style.opacity = stage.rays);
+            plants.forEach(p => p.style.opacity = stage.plants);
+            
+            if (stage.fish) {
+                fish.forEach(f => f.classList.add('fish-dead'));
+                btn.disabled = true;
+                btn.classList.add('opacity-50');
+            }
+
+            simStage++;
+        }
+
+        function resetSim() {
+            simStage = 0;
+            const pond = document.getElementById('pond');
+            const algae = document.getElementById('algae');
+            const status = document.getElementById('sim-status');
+            const btn = document.getElementById('sim-btn');
+            const rays = document.querySelectorAll('.sim-ray');
+            const plants = document.querySelectorAll('.plant');
+            const fish = document.querySelectorAll('.fish');
+
+            status.innerText = "Status: Normal Ecosystem";
+            btn.innerText = "Add Fertilizers";
+            btn.disabled = false;
+            btn.classList.remove('opacity-50');
+            pond.style.background = "#bae6fd";
+            algae.style.height = "0%";
+            rays.forEach(r => r.style.opacity = 0.3);
+            plants.forEach(p => p.style.opacity = 1);
+            fish.forEach(f => f.classList.remove('fish-dead'));
+        }
+    </script>
+</body>
+</html>
